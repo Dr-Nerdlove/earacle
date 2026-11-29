@@ -214,9 +214,10 @@ class MainViewModel(
     /**
      * Opens a song of the history like one picked by hand: nothing is highlighted until the first tap on a line. The
      * lyrics are exactly the version of the entry when it has an LRCLIB id, else the normal lookup by title and
-     * artist runs. This adds no new entry.
+     * artist runs. This adds no new entry. [fromHistoryPage] is true when the song was opened from the history page,
+     * so that back returns to it (see [UiState.Found.fromHistoryPage]).
      */
-    fun openFromHistory(entry: HistoryEntry) {
+    fun openFromHistory(entry: HistoryEntry, fromHistoryPage: Boolean = false) {
         searchJob?.cancel()
         trackingJob?.cancel()
         val match = RecognitionResult.Match(
@@ -231,6 +232,7 @@ class MainViewModel(
             recordingStartedAtElapsedMs = SystemClock.elapsedRealtime(),
             byHand = true,
             clockRunning = false,
+            fromHistoryPage = fromHistoryPage,
         )
         _search.value = null
         _historyOpen.value = false
@@ -318,6 +320,12 @@ class MainViewModel(
         job?.cancel()
         trackingJob?.cancel()
         _state.value = UiState.Idle
+    }
+
+    /** Back from a song opened from the history page: like [goHome], then the history page opens again. */
+    fun backToHistory() {
+        goHome()
+        openHistory()
     }
 
     /**

@@ -21,6 +21,21 @@ class BackNavigationTest {
     }
 
     @Test
+    fun songFromTheHistoryPageOpensTheHistoryAgain() {
+        assertEquals(BackAction.OPEN_HISTORY, backAction(isIdle = false, stageShown = false, fromHistoryPage = true))
+    }
+
+    @Test
+    fun stageModeIsLeftBeforeTheHistoryOpens() {
+        assertEquals(BackAction.LEAVE_STAGE, backAction(isIdle = false, stageShown = true, fromHistoryPage = true))
+    }
+
+    @Test
+    fun startScreenStaysClosableEvenIfFlagged() {
+        assertNull(backAction(isIdle = true, stageShown = false, fromHistoryPage = true))
+    }
+
+    @Test
     fun historyBackEndsTheSelectionFirst() {
         assertEquals(HistoryBackAction.END_SELECTION, historyBackAction(selecting = true))
     }
