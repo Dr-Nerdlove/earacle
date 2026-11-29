@@ -7,14 +7,19 @@ enum class BackAction {
 
     /** Stop what is running and return to the start screen. */
     GO_HOME,
+
+    /** A song opened from the history page: return to the start screen and open the history page again. */
+    OPEN_HISTORY,
 }
 
 /**
  * Decides what back does: leave stage mode when it is shown, else return to the start screen from any other
- * screen. Null on the start screen itself: no handler, so the system closes the app as usual.
+ * screen, and from a song opened from the history page ([fromHistoryPage]) on to the history page again. Null on
+ * the start screen itself: no handler, so the system closes the app as usual.
  */
-fun backAction(isIdle: Boolean, stageShown: Boolean): BackAction? = when {
+fun backAction(isIdle: Boolean, stageShown: Boolean, fromHistoryPage: Boolean = false): BackAction? = when {
     stageShown -> BackAction.LEAVE_STAGE
+    !isIdle && fromHistoryPage -> BackAction.OPEN_HISTORY
     !isIdle -> BackAction.GO_HOME
     else -> null
 }

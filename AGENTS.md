@@ -321,7 +321,9 @@ repository belongs to someone else, these points still apply unless "Project kno
   - Back gesture (built, `BackNavigation.kt`, `MainViewModel.goHome`): history and search close first; then back leaves
     stage mode, else returns from any other screen to the start screen (stops a running recognition and listening
     along; a lyrics lookup still running cannot bring the song back but still adds it to the history); on the start
-    screen back closes the app. The decision is the pure `backAction`, unit-tested.
+    screen back closes the app. The decision is the pure `backAction`, unit-tested. A song opened from the history page goes
+    back to the history page at the same place (`UiState.Found.fromHistoryPage`, `BackAction.OPEN_HISTORY`, list state
+    hoisted in `MainScreen`); opening the page by its buttons starts at the top.
   - Design (decided 2026-11-25; all steps built and released in v1.0.0; step 1 built, PR #52, works on the owner's phone 2026-11-25): `docs/design-plan.md` plans the move to Material 3 Expressive
     (proposal B of three): start screen with a cookie-shaped recognize button, a wavy ring around the microphone
     while recording (standard Material 3 Expressive wave, not the loudness: owner's decision 2026-11-25 after trying it on the phone; the loudness code was removed), the morphing loading indicator while Shazam answers; then the

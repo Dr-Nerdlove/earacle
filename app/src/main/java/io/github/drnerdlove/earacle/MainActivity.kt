@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.collectAsState
@@ -217,6 +219,14 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val search by viewModel.search.collectAsState()
     val historyOpen by viewModel.historyOpen.collectAsState()
     val history by viewModel.history.collectAsState()
+    // The history page's scroll position lives here, not in the page: the page leaves the composition while a song
+    // opened from it is shown, and back must find the list at the same place (also after a rotation).
+    var historyListState by rememberSaveable(stateSaver = LazyListState.Saver) { mutableStateOf(LazyListState()) }
+    // The buttons that open the history page start it at the top.
+    val openHistoryAtTop = {
+        historyListState = LazyListState()
+        viewModel.openHistory()
+    }
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -245,12 +255,13 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
         BackHandler(onBack = viewModel::closeHistory)
         HistoryScreen(
             entries = history.newestFirst(),
-            onOpen = viewModel::openFromHistory,
+            onOpen = { viewModel.openFromHistory(it, fromHistoryPage = true) },
             onDelete = viewModel::deleteHistoryEntry,
             onDeleteSelected = viewModel::deleteHistoryEntries,
             onUndoDelete = viewModel::undoHistoryDelete,
             onClear = viewModel::clearHistory,
             onBack = viewModel::closeHistory,
+            listState = historyListState,
             modifier = modifier,
         )
         return
@@ -267,21 +278,24 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
             onBack = viewModel::closeSearch,
             recent = history.newestFirst().take(RECENT_COUNT),
             onPickRecent = viewModel::openFromHistory,
-            onShowAllHistory = viewModel::openHistory,
+            onShowAllHistory = openHistoryAtTop,
             modifier = modifier,
         )
         return
     }
-    // Back leaves stage mode, else returns to the start screen; on the start screen the system closes the app.
+    // Back leaves stage mode, else returns to the start screen (to the history page for a song opened from it);
+    // on the start screen the system closes the app.
     val found = state as? UiState.Found
     val backAction = backAction(
         isIdle = state is UiState.Idle,
         stageShown = found != null && showsStageMode(stage.enabled, found.lyrics, found.clockRunning),
+        fromHistoryPage = found?.fromHistoryPage == true,
     )
     BackHandler(enabled = backAction != null) {
         when (backAction) {
             BackAction.LEAVE_STAGE -> viewModel.setStageMode(false)
             BackAction.GO_HOME -> viewModel.goHome()
+            BackAction.OPEN_HISTORY -> viewModel.backToHistory()
             null -> Unit
         }
     }
@@ -293,7 +307,7 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
             val shown = state as? UiState.Found
             viewModel.openSearch(shown?.let { searchPrefill(it.match.title, it.match.artist) }.orEmpty())
         },
-        onHistory = viewModel::openHistory,
+        onHistory = openHistoryAtTop,
         onTapLine = { viewModel.tapLine(it) },
         onNudge = viewModel::nudgeShift,
         onResetShift = viewModel::resetShift,
@@ -302,7 +316,7 @@ fun MainScreen(viewModel: MainViewModel, modifier: Modifier = Modifier) {
         onStageTextSize = viewModel::changeStageTextSize,
         recent = history.newestFirst().take(START_RECENT_COUNT),
         onOpenRecent = viewModel::openFromHistory,
-        onBack = viewModel::goHome,
+        onBack = { if (found?.fromHistoryPage == true) viewModel.backToHistory() else viewModel.goHome() },
     )
 }
 

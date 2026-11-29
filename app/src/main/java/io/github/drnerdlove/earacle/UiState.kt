@@ -31,6 +31,12 @@ sealed interface UiState {
          * music is yet, so nothing is highlighted. Always true for a recognized song.
          */
         val clockRunning: Boolean = true,
+        /**
+         * True for a song opened from the history page: back returns to that page, at the same place. A new
+         * Found state (recognized, picked, opened from a recent list) starts false; copies for the same song
+         * keep it.
+         */
+        val fromHistoryPage: Boolean = false,
     ) : UiState
     data object NotFound : UiState
     data class Error(val kind: ErrorKind) : UiState
