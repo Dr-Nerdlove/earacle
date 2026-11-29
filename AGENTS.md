@@ -235,7 +235,7 @@ repository belongs to someone else, these points still apply unless "Project kno
   program. The owner alone decides about merging and releases.
 - **Product languages:** German and English. Every user-facing text exists in both (`values/strings.xml`
   for English as the default, `values-de/strings.xml` for German), in the same change.
-- **Architecture (decided and built; v1.0.1):**
+- **Architecture (decided and built; v1.1.0):**
   - Kotlin + Jetpack Compose; microphone capture with `AudioRecord` (PCM 16-bit mono) while the app is
     visible (no foreground service; see "Rejected options").
   - Song recognition through the **unofficial (reverse-engineered) Shazam API**, as used by open-source
@@ -323,7 +323,7 @@ repository belongs to someone else, these points still apply unless "Project kno
     along; a lyrics lookup still running cannot bring the song back but still adds it to the history); on the start
     screen back closes the app. The decision is the pure `backAction`, unit-tested. A song opened from the history page goes
     back to the history page at the same place (`UiState.Found.fromHistoryPage`, `BackAction.OPEN_HISTORY`, list state
-    hoisted in `MainScreen`); opening the page by its buttons starts at the top.
+    hoisted in `MainScreen`; PR #63, works on the owner's phone 2026-11-29); opening the page by its buttons starts at the top.
   - Design (decided 2026-11-25; all steps built and released in v1.0.0; step 1 built, PR #52, works on the owner's phone 2026-11-25): `docs/design-plan.md` plans the move to Material 3 Expressive
     (proposal B of three): start screen with a cookie-shaped recognize button, a wavy ring around the microphone
     while recording (standard Material 3 Expressive wave, not the loudness: owner's decision 2026-11-25 after trying it on the phone; the loudness code was removed), the morphing loading indicator while Shazam answers; then the
